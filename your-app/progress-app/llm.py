@@ -15,7 +15,7 @@ TOOLS = [
     {
         'type': 'function',
         'name': 'get_tasks',
-        'description': 'Webアプリ制作の進捗（id・やること・完了フラグ）を調べる。'
+        'description': '制作・学習タスク（id・やること・完了フラグ）を調べる。'
                        'status は all（全件）・todo（未完了）・done（完了）。',
         'parameters': {
             'type': 'object',
@@ -28,7 +28,7 @@ TOOLS = [
     {
         'type': 'function',
         'name': 'add_task',
-        'description': '新しいやることを、未完了で追加する。利用者が追加を頼んだときだけ使う。',
+        'description': '新しい制作・学習タスクを、未完了で追加する。利用者が追加を頼んだときだけ使う。',
         'parameters': {
             'type': 'object',
             'properties': {'task': {'type': 'string', 'description': '追加するやること（100文字以内）'}},
@@ -40,12 +40,12 @@ TOOLS = [
     {
         'type': 'function',
         'name': 'set_task_done',
-        'description': 'やることの完了フラグを変える。done が true なら完了、false なら未完了にする。'
+        'description': 'タスクの完了フラグを変える。done が true なら完了、false なら未完了にする。'
                        '利用者がidを示して変更を頼んだときだけ使う。',
         'parameters': {
             'type': 'object',
             'properties': {
-                'task_id': {'type': 'integer', 'description': 'やることのid'},
+                'task_id': {'type': 'integer', 'description': 'タスクのid'},
                 'done': {'type': 'boolean'},
             },
             'required': ['task_id', 'done'],
@@ -57,9 +57,10 @@ TOOLS = [
 
 # LLMへの指示。
 INSTRUCTIONS = (
-    'Webアプリ制作の進捗は、必ず関数の結果だけを根拠にしてください。'
+    '制作・学習タスクの状態は、必ず関数の結果だけを根拠にしてください。'
     '結果にないことは推測しないでください。'
-    '進捗の追加や変更は、利用者がはっきり頼んだときだけ行ってください。'
+    '登録されているタスクから確認できないことや該当がない場合は、「登録されているタスクからは確認できません。IDやタスク内容を指定して再度お試しください。」と案内し、存在しないIDやタスク内容を作らないでください。'
+    'タスクの追加や完了フラグの変更は、利用者がはっきり頼んだときだけ行ってください。'
     '複数の関数を呼ぶ必要がある場合は、1つだけ呼んでください。2つ目は呼ばなくてよいです。'
     '完了フラグを変えるときは、利用者が示したidを使い、idを推測しないでください。'
     '日本語で簡潔に回答してください。'
@@ -106,7 +107,7 @@ def check_keys(args, expected_keys):
 def ask_with_tools(question, model, database):
     """質問に答える。必要ならLLMに関数を1回だけ呼ばせる。
 
-    model は使うモデルの名前、database は進捗DBのファイルの場所。
+    model は使うモデルの名前、database はタスクDBのファイルの場所。
     """
     client = make_client()
     # LLMとのやり取りを、この順番でリストにためていく。

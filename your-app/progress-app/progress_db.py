@@ -1,4 +1,4 @@
-"""Webアプリ制作の進捗をSQLiteに保存し、読み出す・追加する・完了フラグを変える。
+"""制作・学習タスクをSQLiteに保存し、読み出す・追加する・完了フラグを変える。
 
 tasks テーブル
   id   : 番号
@@ -7,19 +7,19 @@ tasks テーブル
 """
 import sqlite3
 
-# 最初に入れておく架空の進捗。(id, やること, 完了フラグ)
+# 最初に入れておく架空・学習用のタスク。(id, やること, 完了フラグ)
 FIRST_TASKS = [
-    (1, '画面のHTMLとCSSを作る', 1),
-    (2, 'FastAPIで質問を受け取るAPIを作る', 1),
-    (3, 'SQLiteに資料を保存する', 1),
-    (4, 'Janomeでキーワード検索を作る', 0),
-    (5, '回答に資料IDを付ける', 0),
-    (6, 'GitHubにコミットしてURLを提出する', 0),
+    (1, 'session08/exercise/design.md の項目を確定する', 1),
+    (2, 'your-app/README.md にアプリ概要と起動手順を書く', 1),
+    (3, 'progress_db.py の初期タスクを制作・学習テーマに変更する', 0),
+    (4, 'llm.py の指示文とツール説明をタスク管理向けに調整する', 0),
+    (5, '評価用質問10問と不正な指示で動作確認を行う', 0),
+    (6, '変更差分を確認してGitHubにプッシュする', 0),
 ]
 
 
 def init_db(database):
-    """テーブルが無ければ作り、最初の進捗を入れる。database はDBファイルの場所。"""
+    """テーブルが無ければ作り、最初のタスクを入れる。database はDBファイルの場所。"""
     conn = sqlite3.connect(database)
     cursor = conn.cursor()
     cursor.execute('CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY, task TEXT, done INTEGER)')
@@ -31,10 +31,10 @@ def init_db(database):
 
 
 def get_tasks(database, status):
-    """database のDBから進捗を読み出す。
+    """database のDBからタスクを読み出す。
 
     status が 'all' なら全件、'todo' なら未完了だけ、'done' なら完了だけを返す。
-    返す値の例: [{'id': 4, 'task': 'Janomeでキーワード検索を作る', 'done': False}]
+    返す値の例: [{'id': 3, 'task': 'progress_db.py の初期タスクを制作・学習テーマに変更する', 'done': False}]
     """
     # 実行するSQLは、この3つの決まった文だけ。LLMが作った文字列をSQLに入れない。
     if status == 'all':
@@ -90,7 +90,7 @@ def add_task(database, task):
 def set_task_done(database, task_id, done):
     """task_id のやることの完了フラグを、done（True なら完了、False なら未完了）にする。
 
-    返す値は、変更した後の行を入れたリスト。例: [{'id': 4, 'task': 'Janomeでキーワード検索を作る', 'done': True}]
+    返す値は、変更した後の行を入れたリスト。例: [{'id': 3, 'task': 'progress_db.py の初期タスクを制作・学習テーマに変更する', 'done': True}]
     """
     # LLMが作った値なので、保存する前に必ず確かめる。
     # True/False は Python では整数の仲間でもあるので、先に bool かどうかを調べて除く。
